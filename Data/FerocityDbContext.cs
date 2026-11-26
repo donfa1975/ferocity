@@ -67,7 +67,13 @@ public partial class FerocityDbContext : DbContext
                 .HasColumnName("valorapagar");
             entity.Property(e => e.Proximopago)
                 .HasColumnType("datetime")
-                .HasColumnName("proximopago");  
+                .HasColumnName("proximopago");
+            entity.Property(e => e.Sexo)
+                .HasMaxLength(45)
+                .HasColumnName("sexo");
+            entity.Property(e => e.Telefono)
+                .HasMaxLength(45)
+                .HasColumnName("telefono");
         });
 
         modelBuilder.Entity<Tbiometrium>(entity =>

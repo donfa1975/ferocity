@@ -33,6 +33,9 @@ public partial class Talumno
 
     public DateTime? Proximopago { get; set; }
 
+    public string? Sexo { get; set; }
+
+    public string? Telefono { get; set; }
     public virtual ICollection<Tbiometrium> Tbiometria { get; set; } = new List<Tbiometrium>();
 
     public virtual ICollection<Tpago> Tpagos { get; set; } = new List<Tpago>();

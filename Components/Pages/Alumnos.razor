@@ -96,8 +96,11 @@
 
     private async Task CrearAlumnoAsync()
     {
+        var codigo = await AlumnoService.GetNextCodigo();
+            
         var nuevo = new Talumno
         {
+            Codigo = codigo,
             Tipo = "Mensual",
             Fechinscripcion = DateTime.Today,
             Activo = 1,
@@ -220,6 +223,8 @@
         Jiujitsu = alumno.Jiujitsu,
         Kickboxing = alumno.Kickboxing,
         Mma = alumno.Mma,
-        Proximopago = alumno.Proximopago
+        Proximopago = alumno.Proximopago,
+        Sexo = alumno.Sexo,
+        Telefono = alumno.Telefono
     };
 }

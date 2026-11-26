@@ -20,11 +20,26 @@
                     <MudTextField T="string" Label="Apellidos" @bind-Value="Alumno.Apellidos" Required="true" RequiredError="Ingresa los apellidos." MaxLength="45" />
                 </MudItem>
                 <MudItem xs="12" sm="6">
+                    <MudSelect T="string" Label="Sexo" @bind-Value="Alumno.Sexo" Required="true" RequiredError="Selecciona Hombre o Mujer.">
+                        <MudSelectItem T="string" Value="@("Hombre")">Hombre</MudSelectItem>
+                        <MudSelectItem T="string" Value="@("Mujer")">Mujer</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" Label="Teléfono" @bind-Value="Alumno.Telefono" MaxLength="45" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
                     <MudDatePicker Label="Fecha de nacimiento" @bind-Date="Alumno.Fechanac" />
                 </MudItem>
                 <MudItem xs="12" sm="6">
                     <MudDatePicker Label="Fecha de inscripción" @bind-Date="Alumno.Fechinscripcion" />
                 </MudItem>
+                @if (Alumno.Idalumno > 0)
+                {
+                    <MudItem xs="12" sm="6">
+                        <MudDatePicker Label="Próximo pago" @bind-Date="Alumno.Proximopago" Clearable="true" />
+                    </MudItem>
+                }
                 <MudItem xs="12" sm="6">
                     <MudNumericField T="decimal?" Label="Valor del pago" @bind-Value="Alumno.Valorapagar" Required="true" RequiredError="Ingresa el valor que se cobrará." Min="0" Format="N2" Adornment="Adornment.Start" AdornmentText="$" />
                     <MudText Typo="Typo.caption" Color="Color.Secondary">Este valor se utilizará al registrar cada cobro.</MudText>

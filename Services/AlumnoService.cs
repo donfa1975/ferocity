@@ -19,6 +19,17 @@ public class AlumnoService
         return await context.Talumnos.ToListAsync();
     }
 
+    public async Task<string> GetNextCodigo()
+    {
+        await using var context = await _contextFactory.CreateDbContextAsync();
+        var ultimoAlumno = await context.Talumnos.OrderByDescending(a => a.Idalumno).FirstOrDefaultAsync();
+        if (ultimoAlumno is null)
+            return "ALU-001";
+
+        var ultimoCodigo = ultimoAlumno.Codigo;
+        var numero = ultimoAlumno.Idalumno + 1;
+        return $"ALU-{numero:D3}";
+    }
     public async Task<bool> AddAlumnoAsync(Talumno alumno)
     {
         await using var context = await _contextFactory.CreateDbContextAsync();
