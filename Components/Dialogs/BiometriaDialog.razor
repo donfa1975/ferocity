@@ -44,7 +44,37 @@
     private bool _mostrarError;
 
     private void Cancelar() => MudDialog.Cancel();
-
+    private string GetEstado(decimal igc, string sexo)
+    {
+        string estado = "";
+        if(sexo=="Hombre")
+        {
+            if(igc>25m)
+            { estado = "gh05.png"; }
+            else if (igc>=18m)
+            { estado = "gh04.png"; }
+            else if (igc >= 14m)
+            { estado = "gh03.png"; }
+            else if (igc >= 5m)
+            { estado = "gh02.png"; }
+            else 
+            { estado = "gh01.png"; }
+        }
+        else
+        {
+            if (igc > 32m)
+            { estado = "gm05.png"; }
+            else if (igc >= 25m)
+            { estado = "gm04.png"; }
+            else if (igc >= 21m)
+            { estado = "gm03.png"; }
+            else if (igc >= 14m)
+            { estado = "gm02.png"; }
+            else
+            { estado = "gm01.png"; }
+        }
+        return estado;
+    }
     private void Guardar()
     {
         var tieneMediciones = Biometria.Talla.HasValue || Biometria.Peso.HasValue || Biometria.Cuello.HasValue || Biometria.Cintura.HasValue ;
@@ -54,6 +84,32 @@
             _mostrarError = true;
             return;
         }
+        decimal imc = Biometria.Talla.HasValue && Biometria.Peso.HasValue && Biometria.Talla.Value > 0
+            ? Biometria.Peso.Value / (Biometria.Talla.Value / 100 * Biometria.Talla.Value / 100)
+            : 0;
+        double igc = 0;
+        var t1 = Biometria.Talla ; //talla en cm
+        var p2 = Math.Log10((double)t1);
+        if(SexoAlumno=="Hombre")
+        {
+
+            var p1 =Math.Log10 ((double)Biometria.Cintura - (double)Biometria.Cuello);
+
+
+            igc = (495.00 / (1.0324-0.19077*p1 +0.15456 *p2))-450.0;
+        }
+        else
+        {
+            var p1 = Math.Log10((double)Biometria.Cintura + (double)Biometria.Cadera - (double)Biometria.Cuello);
+
+
+            igc = (495.00 / (1.29579 - 0.35004 * p1 + 0.22100 * p2)) - 450.0;
+        }
+
+        Biometria.Imc = Math.Round(imc,2);
+        Biometria.Igc = Math.Round((decimal)igc, 2);
+
+        Biometria.Estado = GetEstado((decimal)Biometria.Igc, SexoAlumno);
 
         MudDialog.Close(DialogResult.Ok(Biometria));
     }

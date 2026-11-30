@@ -151,13 +151,13 @@
 
     private async Task AbrirBiometriaAsync(Talumno alumno)
     {
-        var parameters = new DialogParameters<BiometriaDialog> { { x => x.NombreAlumno, $"{alumno.Nombres} {alumno.Apellidos}".Trim() } };
+        var parameters = new DialogParameters<BiometriaDialog> { { x => x.NombreAlumno, $"{alumno.Nombres} {alumno.Apellidos}".Trim() },{ x => x.SexoAlumno, alumno.Sexo } };
         var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true };
         var dialog = await DialogService.ShowAsync<BiometriaDialog>("Registrar biometría", parameters, options);
         var result = await dialog.Result;
         if (result is not { Canceled: false, Data: Tbiometrium biometria })
             return;
-
+            
         try
         {
             if (await AlumnoService.RegistraBiometria(alumno.Idalumno, biometria))

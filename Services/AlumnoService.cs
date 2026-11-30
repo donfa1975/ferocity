@@ -128,4 +128,18 @@ public class AlumnoService
         await context.SaveChangesAsync();
         return true;
     }
+    //vamos a devolver la ultima Biometria
+    public async Task<Tbiometrium?> GetUltimaBiometria(int idalumno)
+    {
+        await using var context = await _contextFactory.CreateDbContextAsync();
+        var ultima = await context.Tbiometria.Where(x => x.Idalumno == idalumno).OrderByDescending(x => x.Idbiometria).FirstOrDefaultAsync();
+        return ultima;
+    }
+    public async Task<List<Tbiometrium>> GetListaBiometria(int idalumno)
+    {
+        await using var context = await _contextFactory.CreateDbContextAsync();
+        List<Tbiometrium> lista = await context.Tbiometria.Where(x => x.Idalumno == idalumno).OrderByDescending(x => x.Idbiometria).Take(5).ToListAsync();
+        return lista.OrderBy(x=>x.Idbiometria ).ToList();
+    }
 }
+

@@ -1,0 +1,207 @@
+@page "/biometrias"
+@using Ferocity.Models
+@using Ferocity.Services
+@using Ferocity.Components.Dialogs
+@inject AlumnoService AlumnoService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<PageTitle>Datos biométricos</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-6">
+    <MudStack Spacing="4">
+        <div>
+            <MudText Typo="Typo.h4">Datos biométricos</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">Busca un alumno para consultar su última lectura o registrar una nueva.</MudText>
+        </div>
+
+        <MudPaper Class="pa-4" Elevation="1">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+                <MudText Typo="Typo.h6">Buscar alumno</MudText>
+                <MudSpacer />
+                <MudTextField @bind-Value="_busqueda" Placeholder="Código, nombres o apellidos" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" Clearable="true" Class="mt-0" Style="max-width: 320px" />
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Disabled="@(_alumnoSeleccionado is null || _guardando)" OnClick="NuevaLecturaAsync">Nueva lectura</MudButton>
+            </MudStack>
+
+            <MudTable T="Talumno" Items="AlumnosFiltrados" Hover="true" Dense="true" Striped="true" Loading="_cargando">
+                <HeaderContent>
+                    <MudTh>Código</MudTh>
+                    <MudTh>Nombres</MudTh>
+                    <MudTh>Apellidos</MudTh>
+                    <MudTh>Acción</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="Código">@context.Codigo</MudTd>
+                    <MudTd DataLabel="Nombres">@context.Nombres</MudTd>
+                    <MudTd DataLabel="Apellidos">@context.Apellidos</MudTd>
+                    <MudTd DataLabel="Acción" Class="text-end">
+                        <MudButton Size="Size.Small" Variant="@(EsAlumnoSeleccionado(context) ? Variant.Filled : Variant.Outlined)" Color="@(EsAlumnoSeleccionado(context) ? Color.Success : Color.Primary)" StartIcon="@(EsAlumnoSeleccionado(context) ? Icons.Material.Filled.Check : Icons.Material.Filled.PersonSearch)" OnClick="@(() => SeleccionarAlumnoAsync(context))">@(EsAlumnoSeleccionado(context) ? "Seleccionado" : "Seleccionar")</MudButton>
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent>
+                    <MudText Class="pa-4">@(_cargando ? "Cargando alumnos…" : "No hay alumnos que coincidan con la búsqueda.")</MudText>
+                </NoRecordsContent>
+                <PagerContent>
+                    <MudTablePager PageSizeOptions="new int[] { 5, 10, 20 }" />
+                </PagerContent>
+            </MudTable>
+        </MudPaper>
+
+        <MudPaper Class="pa-4" Elevation="1">
+            <MudText Typo="Typo.h6" Class="mb-3">Última lectura</MudText>
+            @if (_alumnoSeleccionado is null)
+            {
+                <MudText Color="Color.Secondary">Selecciona un alumno para consultar sus datos biométricos.</MudText>
+            }
+            else if (_cargandoLectura)
+            {
+                <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+            }
+            else if (_ultimaBiometria is null)
+            {
+                <MudText Color="Color.Secondary">Sin datos</MudText>
+            }
+            else
+            {
+                <MudGrid>
+                    <MudItem xs="12" md="6">
+                        <MudStack Spacing="1">
+                            <MudText><b>Nombres:</b> @_alumnoSeleccionado.Nombres</MudText>
+                            <MudText><b>Apellidos:</b> @_alumnoSeleccionado.Apellidos</MudText>
+                            <MudText><b>Sexo:</b> @Valor(_alumnoSeleccionado.Sexo)</MudText>
+                            <MudText><b>Fecha última lectura:</b> @(_ultimaBiometria.Fecha?.ToString("dd/MM/yyyy HH:mm") ?? "Sin registro")</MudText>
+                            <MudGrid Class="mt-1">
+                                <MudItem xs="6"><MudText><b>Talla:</b> @Medida(_ultimaBiometria.Talla, "cm")</MudText></MudItem>
+                                <MudItem xs="6"><MudText><b>Peso:</b> @Medida(_ultimaBiometria.Peso, "kg")</MudText></MudItem>
+                                <MudItem xs="6"><MudText><b>Cuello:</b> @Medida(_ultimaBiometria.Cuello, "cm")</MudText></MudItem>
+                                <MudItem xs="6"><MudText><b>Cintura:</b> @Medida(_ultimaBiometria.Cintura, "cm")</MudText></MudItem>
+                                @if (string.Equals(_alumnoSeleccionado.Sexo, "Mujer", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <MudItem xs="6"><MudText><b>Cadera:</b> @Medida(_ultimaBiometria.Cadera, "cm")</MudText></MudItem>
+                                }
+                                <MudItem xs="6"><MudText><b>IGC:</b> @Medida(_ultimaBiometria.Igc, "%")</MudText></MudItem>
+                                <MudItem xs="6"><MudText><b>IMC:</b> @Valor(_ultimaBiometria.Imc?.ToString("N2"))</MudText></MudItem>
+                            </MudGrid>
+                        </MudStack>
+                    </MudItem>
+                    <MudItem xs="12" md="6" Class="d-flex justify-center align-center">
+                        @if (!string.IsNullOrWhiteSpace(_ultimaBiometria.Estado))
+                        {
+                            <MudImage Src="@RutaImagen(_ultimaBiometria.Estado)" Alt="Imagen de referencia de composición corporal" ObjectFit="ObjectFit.Contain" Style="max-height: 340px; max-width: 100%;" />
+                        }
+                        else
+                        {
+                            <MudText Color="Color.Secondary">Sin imagen asociada a la lectura.</MudText>
+                        }
+                    </MudItem>
+                </MudGrid>
+            }
+        </MudPaper>
+    </MudStack>
+</MudContainer>
+
+@code {
+    private List<Talumno> _alumnos = [];
+    private Talumno? _alumnoSeleccionado;
+    private Tbiometrium? _ultimaBiometria;
+    private string _busqueda = string.Empty;
+    private bool _cargando = true;
+    private bool _cargandoLectura;
+    private bool _guardando;
+
+    private IEnumerable<Talumno> AlumnosFiltrados => _alumnos.Where(alumno =>
+        string.IsNullOrWhiteSpace(_busqueda)
+        || (alumno.Codigo?.Contains(_busqueda.Trim(), StringComparison.OrdinalIgnoreCase) ?? false)
+        || (alumno.Nombres?.Contains(_busqueda.Trim(), StringComparison.OrdinalIgnoreCase) ?? false)
+        || (alumno.Apellidos?.Contains(_busqueda.Trim(), StringComparison.OrdinalIgnoreCase) ?? false));
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _alumnos = await AlumnoService.GetAlumnos();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"No se pudieron cargar los alumnos: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _cargando = false;
+        }
+    }
+
+    private bool EsAlumnoSeleccionado(Talumno alumno) => _alumnoSeleccionado?.Idalumno == alumno.Idalumno;
+
+    private async Task SeleccionarAlumnoAsync(Talumno alumno)
+    {
+        _alumnoSeleccionado = alumno;
+        await CargarUltimaLecturaAsync();
+    }
+
+    private async Task CargarUltimaLecturaAsync()
+    {
+        if (_alumnoSeleccionado is null)
+            return;
+
+        _cargandoLectura = true;
+        _ultimaBiometria = null;
+        try
+        {
+            _ultimaBiometria = await AlumnoService.GetUltimaBiometria(_alumnoSeleccionado.Idalumno);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"No se pudo consultar la última lectura: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _cargandoLectura = false;
+        }
+    }
+
+    private async Task NuevaLecturaAsync()
+    {
+        if (_alumnoSeleccionado is null)
+            return;
+
+        var parameters = new DialogParameters<BiometriaDialog>
+        {
+            { dialog => dialog.NombreAlumno, $"{_alumnoSeleccionado.Nombres} {_alumnoSeleccionado.Apellidos}".Trim() },
+            { dialog => dialog.SexoAlumno, _alumnoSeleccionado.Sexo ?? string.Empty }
+        };
+        var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var dialog = await DialogService.ShowAsync<BiometriaDialog>("Registrar biometría", parameters, options);
+        var result = await dialog.Result;
+        if (result is not { Canceled: false, Data: Tbiometrium biometria })
+            return;
+
+        _guardando = true;
+        try
+        {
+            if (await AlumnoService.RegistraBiometria(_alumnoSeleccionado.Idalumno, biometria))
+            {
+                Snackbar.Add("Biometría registrada correctamente.", Severity.Success);
+                await CargarUltimaLecturaAsync();
+            }
+            else
+            {
+                Snackbar.Add("No se encontró el alumno para registrar la biometría.", Severity.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"No se pudo registrar la biometría: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _guardando = false;
+        }
+    }
+
+    private static string Valor(string? valor) => string.IsNullOrWhiteSpace(valor) ? "Sin registro" : valor;
+    private static string Medida(decimal? valor, string unidad) => valor.HasValue ? $"{valor.Value:N2} {unidad}" : "Sin registro";
+    private static string RutaImagen(string nombre) => $"imagenes/{Uri.EscapeDataString(Path.GetFileName(nombre))}";
+}
+
+
