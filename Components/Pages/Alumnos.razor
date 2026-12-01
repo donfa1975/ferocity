@@ -54,7 +54,6 @@
                 <CellTemplate>
                     <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
                         <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Success" StartIcon="@Icons.Material.Filled.Payments" Disabled="@(context.Item.Activo != 1 || _procesando)" OnClick="@(() => CobrarAsync(context.Item))">Cobrar</MudButton>
-                        <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Filled.MonitorWeight" OnClick="@(() => AbrirBiometriaAsync(context.Item))">Biometría</MudButton>
                         <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Edit" OnClick="@(() => EditarAlumnoAsync(context.Item))">Editar</MudButton>
                     </MudStack>
                 </CellTemplate>
