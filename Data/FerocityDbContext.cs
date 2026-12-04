@@ -28,6 +28,8 @@ public partial class FerocityDbContext : DbContext
 
     public virtual DbSet<Tusuario> Tusuarios { get; set; }
 
+    public virtual DbSet<Tasistencia> Tasistencias { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Talumno>(entity =>
@@ -244,7 +246,18 @@ public partial class FerocityDbContext : DbContext
                 .HasMaxLength(45)
                 .HasColumnName("usuario");
         });
-
+        modelBuilder.Entity<Tasistencia>(entity =>
+        {
+            entity.HasKey(e => e.Idasistencia).HasName("PRIMARY");
+            entity.ToTable("tasistencias");
+            entity.Property(e => e.CodigoAlumno)
+                .HasMaxLength(45)
+                .HasColumnName("codigoalumno");
+            entity.Property(e => e.Fecha)
+                .HasColumnType("datetime")
+                .HasColumnName("fecha");
+            
+        });
         OnModelCreatingPartial(modelBuilder);
     }
 
