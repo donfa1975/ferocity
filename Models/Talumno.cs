@@ -36,6 +36,12 @@ public partial class Talumno
     public string? Sexo { get; set; }
 
     public string? Telefono { get; set; }
+
+    public string? CedulaFactura { get; set; }
+    public string? NombreFactura { get; set; }
+    public string? CorreoFactura { get; set; }
+    public string? DireccionFactura { get; set; }
+
     public virtual ICollection<Tbiometrium> Tbiometria { get; set; } = new List<Tbiometrium>();
 
     public virtual ICollection<Tpago> Tpagos { get; set; } = new List<Tpago>();

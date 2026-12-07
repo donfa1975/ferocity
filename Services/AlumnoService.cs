@@ -78,12 +78,9 @@ public class AlumnoService
 
     public async Task<bool> RegistraPagoAsync(int id)
     {
-        await using var context = await _contextFactory.CreateDbContextAsync();
-        var alumno = await context.Talumnos.FirstOrDefaultAsync(a => a.Idalumno == id);
-        if (alumno is null || !alumno.Valorapagar.HasValue)
-            return false;
-
         var fechaPago = DateTime.Now;
+        var alumno = await GetAlumnoByIdAsync(id);
+        if (alumno is null || !alumno.Valorapagar.HasValue) return false;
         DateTime proximoPago;
         if (alumno.Tipo == "Mensual")
             proximoPago = fechaPago.AddMonths(1);
@@ -102,13 +99,21 @@ public class AlumnoService
             proximoPago = proximoPago.AddDays(2);
         }
 
+        return await RegistraPagoAsync(id, alumno.Valorapagar.Value, fechaPago, proximoPago);
+    }
+
+    public async Task<bool> RegistraPagoAsync(int id, decimal valor, DateTime fechaPago, DateTime proximoPago)
+    {
+        await using var context = await _contextFactory.CreateDbContextAsync();
+        var alumno = await context.Talumnos.FirstOrDefaultAsync(a => a.Idalumno == id);
+        if (alumno is null || valor <= 0) return false;
         alumno.Fechaultimopago = fechaPago;
         alumno.Proximopago = proximoPago;
         context.Tpagos.Add(new Tpago
         {
             Idalumno = alumno.Idalumno,
             Fecha = fechaPago,
-            Valor = alumno.Valorapagar.Value,
+            Valor = valor,
             Tipo = 1
         });
         await context.SaveChangesAsync();

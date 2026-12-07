@@ -3,6 +3,8 @@
 <MudDialog>
     <DialogContent>
         <MudForm @ref="_form" @bind-IsValid="_esValido">
+            <MudTabs>
+                <MudTabPanel Text="Datos del alumno" Icon="@Icons.Material.Filled.Person">
             <MudGrid>
                 <MudItem xs="12" sm="6">
                     <MudTextField T="string" Label="Código" @bind-Value="Alumno.Codigo" MaxLength="45" />
@@ -59,6 +61,16 @@
                     </MudStack>
                 </MudItem>
             </MudGrid>
+                </MudTabPanel>
+                <MudTabPanel Text="Facturación" Icon="@Icons.Material.Filled.ReceiptLong">
+                    <MudGrid Class="pa-3">
+                        <MudItem xs="12" sm="6"><MudTextField T="string" Label="Cédula / RUC" @bind-Value="Alumno.CedulaFactura" MaxLength="15" /></MudItem>
+                        <MudItem xs="12" sm="6"><MudTextField T="string" Label="Nombre para la factura" @bind-Value="Alumno.NombreFactura" MaxLength="145" /></MudItem>
+                        <MudItem xs="12"><MudTextField T="string" Label="Correo para la factura" @bind-Value="Alumno.CorreoFactura" MaxLength="245" InputType="InputType.Email" /></MudItem>
+                        <MudItem xs="12"><MudTextField T="string" Label="Dirección para la factura" @bind-Value="Alumno.DireccionFactura" MaxLength="245" /></MudItem>
+                    </MudGrid>
+                </MudTabPanel>
+            </MudTabs>
         </MudForm>
     </DialogContent>
     <DialogActions>

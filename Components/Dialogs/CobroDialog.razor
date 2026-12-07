@@ -1,0 +1,23 @@
+@using Ferocity.Models
+<MudDialog>
+    <DialogContent>
+        <MudText Typo="Typo.body1" Class="mb-3">Confirma el cobro de @Alumno.Nombres @Alumno.Apellidos.</MudText>
+        <MudNumericField T="decimal" Label="Valor recibido" @bind-Value="_valor" Min="0.01m" Format="N2" Adornment="Adornment.Start" AdornmentText="$" Required="true" />
+        <MudDatePicker Label="Fecha del cobro" @bind-Date="_fecha" Required="true" />
+        <MudDatePicker Label="Próximo pago" @bind-Date="_proximoPago" Required="true" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancelar">Cancelar</MudButton>
+        <MudButton Color="Color.Success" Variant="Variant.Filled" OnClick="Confirmar" Disabled="@(!_proximoPago.HasValue || _valor <= 0)">Confirmar cobro</MudButton>
+    </DialogActions>
+</MudDialog>
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+    [Parameter] public Talumno Alumno { get; set; } = new();
+    private decimal _valor;
+    private DateTime? _fecha;
+    private DateTime? _proximoPago;
+    protected override void OnInitialized() { _valor=Alumno.Valorapagar ?? 0; _fecha=DateTime.Today; var baseDate=DateTime.Today; var next=string.Equals(Alumno.Tipo,"Mensual",StringComparison.OrdinalIgnoreCase)?baseDate.AddMonths(1):baseDate.AddDays(1); if(next.DayOfWeek==DayOfWeek.Saturday) next=next.AddDays(2); else if(next.DayOfWeek==DayOfWeek.Sunday) next=next.AddDays(1); _proximoPago=next; }
+    private void Cancelar()=>MudDialog.Cancel();
+    private void Confirmar() { if(_fecha.HasValue&&_proximoPago.HasValue&&_valor>0) MudDialog.Close(DialogResult.Ok(new CobroConfirmacion(_valor,_fecha.Value,_proximoPago.Value))); }
+}

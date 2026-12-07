@@ -2,6 +2,7 @@
 @using Ferocity.Models
 @using Ferocity.Services
 @using Ferocity.Components.Dialogs
+@using Ferocity.Models
 @inject AlumnoService AlumnoService
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
@@ -172,10 +173,14 @@
 
     private async Task CobrarAsync(Talumno alumno)
     {
+        var parameters = new DialogParameters<CobroDialog> { { x => x.Alumno, alumno } };
+        var dialog = await DialogService.ShowAsync<CobroDialog>("Confirmar cobro", parameters, new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true });
+        var result = await dialog.Result;
+        if (result is not { Canceled: false, Data: CobroConfirmacion cobro }) return;
         _procesando = true;
         try
         {
-            if (await AlumnoService.RegistraPagoAsync(alumno.Idalumno))
+            if (await AlumnoService.RegistraPagoAsync(alumno.Idalumno, cobro.Valor, cobro.Fecha, cobro.ProximoPago))
             {
                 Snackbar.Add($"Pago registrado para {alumno.Nombres} {alumno.Apellidos}.", Severity.Success);
                 await CargarAlumnosAsync();
@@ -224,6 +229,10 @@
         Mma = alumno.Mma,
         Proximopago = alumno.Proximopago,
         Sexo = alumno.Sexo,
-        Telefono = alumno.Telefono
+        Telefono = alumno.Telefono,
+        CedulaFactura = alumno.CedulaFactura,
+        NombreFactura = alumno.NombreFactura,
+        CorreoFactura = alumno.CorreoFactura,
+        DireccionFactura = alumno.DireccionFactura
     };
 }

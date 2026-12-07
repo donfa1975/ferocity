@@ -26,6 +26,10 @@ builder.Services.AddDbContextFactory<FerocityDbContext>(options =>
 builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddScoped<AlumnoService>();
 builder.Services.AddScoped<DashBoardService>();
+builder.Services.AddScoped<PagosService>();
+builder.Services.AddScoped<GastosService>();
+builder.Services.AddScoped<ProductosService>();
+builder.Services.AddScoped<AsistenciaService>();
 /*builder.Services.AddScoped<VacantesServices>();
 
 builder.Services.AddSingleton<ParametrosService>();*/

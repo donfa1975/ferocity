@@ -76,6 +76,18 @@ public partial class FerocityDbContext : DbContext
             entity.Property(e => e.Telefono)
                 .HasMaxLength(45)
                 .HasColumnName("telefono");
+            entity.Property(e => e.CedulaFactura)
+                .HasMaxLength(15)
+                .HasColumnName("cedulafactura");
+            entity.Property(e => e.NombreFactura)
+                .HasMaxLength(145)
+                .HasColumnName("nombrefactura");
+            entity.Property(e => e.CorreoFactura)
+                .HasMaxLength(245)
+                .HasColumnName("correofactura");
+            entity.Property(e => e.DireccionFactura)
+                .HasMaxLength(245)
+                .HasColumnName("direccionfactura");
         });
 
         modelBuilder.Entity<Tbiometrium>(entity =>
