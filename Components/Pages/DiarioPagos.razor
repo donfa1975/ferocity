@@ -4,13 +4,70 @@
 @inject PagosService PagosService
 @inject ISnackbar Snackbar
 <PageTitle>Diario de pagos</PageTitle>
-<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-6"><MudText Typo="Typo.h4">Diario de pagos</MudText><MudText Color="Color.Secondary" Class="mb-4">Pagos registrados, ordenados del más reciente al más antiguo.</MudText>
-<MudGrid><MudItem xs="12" md="8"><MudDataGrid T="Tpago" Items="_pagos" Loading="_cargando" Dense="true" Hover="true" Striped="true"><Columns>
-<TemplateColumn Title="Fecha"><CellTemplate>@context.Item.Fecha?.ToString("dd/MM/yyyy HH:mm")</CellTemplate></TemplateColumn>
-<TemplateColumn Title="Alumno"><CellTemplate>@($"{context.Item.IdalumnoNavigation.Nombres} {context.Item.IdalumnoNavigation.Apellidos}")</CellTemplate></TemplateColumn>
-<TemplateColumn Title="Código"><CellTemplate>@context.Item.IdalumnoNavigation.Codigo</CellTemplate></TemplateColumn>
-<PropertyColumn Property="x=>x.Valor" Title="Valor" Format="C2" />
-<TemplateColumn Title="Factura" Sortable="false"><CellTemplate><MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.ReceiptLong" OnClick="@(()=>_seleccionado=context.Item)">Ver datos</MudButton></CellTemplate></TemplateColumn>
-</Columns><NoRecordsContent><MudText Class="pa-4">No hay pagos registrados.</MudText></NoRecordsContent><PagerContent><MudDataGridPager T="Tpago" /></PagerContent></MudDataGrid></MudItem>
-<MudItem xs="12" md="4"><MudPaper Class="pa-4"><MudText Typo="Typo.h6">Datos de facturación</MudText>@if(_seleccionado is null){<MudText Color="Color.Secondary">Selecciona un pago para ver los datos asociados al alumno.</MudText>}else{var a=_seleccionado.IdalumnoNavigation;<MudText><b>Pago:</b> @_seleccionado.Fecha?.ToString("dd/MM/yyyy")</MudText><MudText><b>Cédula/RUC:</b> @Valor(a.CedulaFactura)</MudText><MudText><b>Nombre:</b> @Valor(a.NombreFactura)</MudText><MudText><b>Correo:</b> @Valor(a.CorreoFactura)</MudText><MudText><b>Dirección:</b> @Valor(a.DireccionFactura)</MudText>}</MudPaper></MudItem></MudGrid></MudContainer>
-@code { private List<Tpago> _pagos=[]; private Tpago? _seleccionado; private bool _cargando=true; protected override async Task OnInitializedAsync(){try{_pagos=await PagosService.GetPagosAsync();}catch(Exception ex){Snackbar.Add($"No se pudieron cargar los pagos: {ex.Message}",Severity.Error);}finally{_cargando=false;}} private static string Valor(string? x)=>string.IsNullOrWhiteSpace(x)?"Sin registro":x; }
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-6">
+    <MudText Typo="Typo.h4">Diario de pagos</MudText>
+    <MudText Color="Color.Secondary" Class="mb-4">Pagos registrados, ordenados del más reciente al más antiguo.</MudText>
+<MudGrid>
+    <MudItem xs="12" md="8">
+        <MudDataGrid T="Tpago" Items="_pagos" Loading="_cargando" Dense="true" Hover="true" Striped="true">
+            <Columns>
+                <TemplateColumn Title="Fecha">
+                    <CellTemplate>@context.Item.Fecha?.ToString("dd/MM/yyyy HH:mm")</CellTemplate>
+                    </TemplateColumn>
+                <TemplateColumn Title="Alumno">
+                    <CellTemplate>@($"{context.Item.IdalumnoNavigation.Nombres} {context.Item.IdalumnoNavigation.Apellidos}")</CellTemplate>
+                    </TemplateColumn>
+                <TemplateColumn Title="Código">
+                    <CellTemplate>@context.Item.IdalumnoNavigation.Codigo</CellTemplate>
+                    </TemplateColumn>
+            <PropertyColumn Property="x=>x.Valor" Title="Valor" Format="C2" />
+            <TemplateColumn Title="Factura" Sortable="false">
+                <CellTemplate>
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.ReceiptLong" OnClick="@(()=>_seleccionado=context.Item)">Ver datos</MudButton>
+                    </CellTemplate>
+                    </TemplateColumn>
+        </Columns>
+        <NoRecordsContent>
+            <MudText Class="pa-4">No hay pagos registrados.</MudText>
+            </NoRecordsContent>
+            <PagerContent>
+                <MudDataGridPager T="Tpago" />
+                </PagerContent>
+                </MudDataGrid>
+                </MudItem>
+    <MudItem xs="12" md="4">
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6">Datos de facturación</MudText>
+            @if(_seleccionado is null){<MudText Color="Color.Secondary">Selecciona un pago para ver los datos asociados al alumno.</MudText>}
+            else{var a=_seleccionado.IdalumnoNavigation;
+                <MudText><b>Pago:</b> @_seleccionado.Fecha?.ToString("dd/MM/yyyy")</MudText>
+                <MudText><b>Cédula/RUC:</b> @Valor(a.CedulaFactura)</MudText>
+                <MudText><b>Nombre:</b> @Valor(a.NombreFactura)</MudText>
+                <MudText><b>Correo:</b> @Valor(a.CorreoFactura)</MudText>
+                <MudText><b>Dirección:</b> @Valor(a.DireccionFactura)</MudText>}
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+@code 
+{ 
+    private List<Tpago> _pagos=[]; 
+    private Tpago? _seleccionado; 
+    private bool _cargando=true; 
+    protected override async Task OnInitializedAsync()
+    {
+        try
+            {
+                _pagos=await PagosService.GetPagosAsync();
+            }
+        catch(Exception ex)
+            {
+                Snackbar.Add($"No se pudieron cargar los pagos: {ex.Message}",Severity.Error);
+            }
+        finally
+            {
+                _cargando=false;
+            }
+      }
+    private static string Valor(string? x)=>string.IsNullOrWhiteSpace(x)?"Sin registro":x; 
+}

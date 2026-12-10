@@ -14,6 +14,7 @@
         <div>
             <MudText Typo="Typo.h4">Gestión de alumnos</MudText>
             <MudText Typo="Typo.body2" Color="Color.Secondary">Administra inscripciones, pagos y datos biométricos.</MudText>
+            <MudSwitch T="bool" value="_soloActivos" Color="Color.Primary" Class="mt-2" ValueChanged="FiltrarActivos">Mostrar solo alumnos activos</MudSwitch>
         </div>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd" OnClick="CrearAlumnoAsync">
             Nuevo alumno
@@ -74,7 +75,7 @@
     private bool _cargando = true;
     private bool _procesando;
     private string _busqueda = string.Empty;
-
+    private bool _soloActivos = true;
     protected override async Task OnInitializedAsync() => await CargarAlumnosAsync();
 
     private async Task CargarAlumnosAsync()
@@ -82,7 +83,13 @@
         _cargando = true;
         try
         {
-            _alumnos = await AlumnoService.GetAlumnos();
+            
+            var temp_alumnos = await AlumnoService.GetAlumnos();
+            if(_soloActivos)
+                _alumnos = temp_alumnos.Where(a => a.Activo == 1).ToList();
+            else
+                _alumnos = temp_alumnos.ToList();
+            
         }
         catch (Exception ex)
         {
@@ -211,7 +218,12 @@
             || (alumno.Apellidos?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false)
             || (alumno.Tipo?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false);
     }
-
+    private async Task FiltrarActivos(bool valor)
+    {
+        _soloActivos = valor;
+        await CargarAlumnosAsync();
+        
+    }
     private static Talumno CopiarAlumno(Talumno alumno) => new()
     {
         Idalumno = alumno.Idalumno,

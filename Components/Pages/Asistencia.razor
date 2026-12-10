@@ -4,5 +4,61 @@
 @inject AsistenciaService AsistenciaService
 @inject ISnackbar Snackbar
 <PageTitle>Asistencia</PageTitle>
-<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6"><MudText Typo="Typo.h4">Asistencia</MudText><MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">Marcaciones ordenadas por fecha, desde la más reciente.</MudText><MudPaper Class="pa-4"><MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-3"><MudSelect T="string" Label="Filtrar por alumno" @bind-Value="_codigo" Clearable="true" Dense="true" Style="max-width:440px"><MudSelectItem T="string" Value="@((string?)null)">Todos los alumnos</MudSelectItem>@foreach(var a in _alumnos){<MudSelectItem T="string" Value="@a.Codigo">@a.Codigo — @a.Nombres @a.Apellidos</MudSelectItem>}</MudSelect><MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="CargarAsync">Filtrar</MudButton></MudStack><MudDataGrid T="Tasistencia" Items="_asistencias" Loading="_cargando" Dense="true" Hover="true" Striped="true"><Columns><TemplateColumn Title="Fecha y hora"><CellTemplate>@context.Item.Fecha?.ToString("dd/MM/yyyy HH:mm:ss")</CellTemplate></TemplateColumn><PropertyColumn Property="x=>x.CodigoAlumno" Title="Código del alumno"/><TemplateColumn Title="Alumno"><CellTemplate>@NombreAlumno(context.Item.CodigoAlumno)</CellTemplate></TemplateColumn></Columns><NoRecordsContent><MudText Class="pa-4">No hay marcaciones para mostrar.</MudText></NoRecordsContent><PagerContent><MudDataGridPager T="Tasistencia" /></PagerContent></MudDataGrid></MudPaper></MudContainer>
-@code {private List<Talumno> _alumnos=[];private List<Tasistencia> _asistencias=[];private string? _codigo;private bool _cargando=true;protected override async Task OnInitializedAsync(){try{_alumnos=await AsistenciaService.GetAlumnosAsync();await CargarAsync();}catch(Exception ex){Snackbar.Add($"No se pudo cargar asistencia: {ex.Message}",Severity.Error);_cargando=false;}}private async Task CargarAsync(){_cargando=true;try{_asistencias=await AsistenciaService.GetAsistenciasAsync(_codigo);}catch(Exception ex){Snackbar.Add($"No se pudieron cargar las marcaciones: {ex.Message}",Severity.Error);}finally{_cargando=false;}}private string NombreAlumno(string? codigo){var a=_alumnos.FirstOrDefault(x=>x.Codigo==codigo);return a is null?"Alumno no encontrado":$"{a.Nombres} {a.Apellidos}";}}
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6">
+    <MudText Typo="Typo.h4">Asistencia</MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">Marcaciones ordenadas por fecha, desde la más reciente.</MudText>
+    <MudPaper Class="pa-4">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-3">
+            <MudSelect T="string" Label="Filtrar por alumno" @bind-Value="_codigo" Clearable="true" Dense="true" Style="max-width:440px">
+                <MudSelectItem T="string" Value="@((string?)null)">Todos los alumnos</MudSelectItem>
+                @foreach(var a in _alumnos){<MudSelectItem T="string" Value="@a.Codigo">@a.Codigo — @a.Nombres @a.Apellidos</MudSelectItem>}
+            </MudSelect>
+            <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="CargarAsync">Filtrar</MudButton>
+        </MudStack>
+        <MudDataGrid T="Tasistencia" Items="_asistencias" Loading="_cargando" Dense="true" Hover="true" Striped="true">
+            <Columns>
+                <TemplateColumn Title="Fecha y hora"><CellTemplate>@context.Item.Fecha?.ToString("dd/MM/yyyy HH:mm:ss")</CellTemplate></TemplateColumn>
+                <PropertyColumn Property="x=>x.CodigoAlumno" Title="Código del alumno"/><TemplateColumn Title="Alumno">
+                    <CellTemplate>@NombreAlumno(context.Item.CodigoAlumno)</CellTemplate>
+                    </TemplateColumn></Columns><NoRecordsContent>
+                        <MudText Class="pa-4">No hay marcaciones para mostrar.</MudText>
+                        </NoRecordsContent><PagerContent><MudDataGridPager T="Tasistencia" />
+                            </PagerContent></MudDataGrid></MudPaper></MudContainer>
+@code {
+    private List<Talumno> _alumnos=[];
+    private List<Tasistencia> _asistencias=[];
+    private string? _codigo;
+    private bool _cargando=true;
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _alumnos=await AsistenciaService.GetAlumnosAsync();
+            await CargarAsync();
+        }
+            catch(Exception ex)
+            {
+                Snackbar.Add($"No se pudo cargar asistencia: {ex.Message}",Severity.Error);
+                _cargando=false;
+            }
+    }
+    private async Task CargarAsync()
+    {
+        _cargando=true;
+        try
+        {
+            _asistencias=await AsistenciaService.GetAsistenciasAsync(_codigo);
+        }
+        catch(Exception ex)
+        {
+            Snackbar.Add($"No se pudieron cargar las marcaciones: {ex.Message}",Severity.Error);
+        }
+        finally
+        {
+            _cargando=false;
+        }
+    }
+    private string NombreAlumno(string? codigo)
+    {
+        var a=_alumnos.FirstOrDefault(x=>x.Codigo==codigo);
+        return a is null?"Alumno no encontrado":$"{a.Nombres} {a.Apellidos}";}}
